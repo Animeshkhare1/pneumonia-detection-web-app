@@ -3,6 +3,36 @@
 B.Tech Deep Learning Lab ESE project. MobileNetV2 transfer-learning model (original `pneumonia_cnn.keras`).
 **Educational prototype. Not a medical diagnosis. Consult a qualified doctor.**
 
+
+## Results (public test split, 624 images: 390 pneumonia, 234 normal)
+
+Measured by [`evaluation/evaluate.py`](evaluation/evaluate.py) on the `test` split of the public Kermany chest X-ray dataset
+(Hugging Face mirror `hf-vision/chest-xray-pneumonia`). The original training notebook was not kept, so this is a re-test of the saved
+`pneumonia_cnn.keras`, run once, with no tuning on the test set. Raw numbers: [`evaluation/metrics.json`](evaluation/metrics.json).
+
+| Threshold | Recall (sensitivity) | Specificity | Precision | Accuracy | Missed pneumonia (FN) | False alarms (FP) |
+|---|---|---|---|---|---|---|
+| 0.257 (used by the app) | **99.7%** (389/390) | 50.0% (117/234) | 76.9% | 81.1% | 1 | 117 |
+| 0.5 | 98.7% (385/390) | 59.8% (140/234) | 80.4% | 84.1% | 5 | 94 |
+
+ROC AUC: **0.969** ([ROC curve](evaluation/roc.png), [confusion matrix](evaluation/confusion_matrix.png)).
+
+**How to read this.** The 0.257 threshold favours catching pneumonia (almost no misses) at the cost of many false alarms, which is the
+usual trade-off for a screening-style tool. Half of the normal X-rays are flagged, so it is not usable as a standalone diagnosis.
+
+### Limitations
+
+- This is an educational prototype and has had no clinical validation. Not a medical device.
+- The dataset is paediatric chest X-rays from one hospital; performance on adults or other scanners is unknown.
+- Specificity is low (50% at the app's threshold).
+- The original training code and validation split were not saved, so how the 0.257 threshold was chosen cannot be re-checked.
+
+### Retraining experiment (did not beat the original)
+
+[`evaluation/experiment_v2/`](evaluation/experiment_v2) retrains the same MobileNetV2 transfer-learning setup with a 15% stratified validation split and a
+threshold chosen on validation. It reached validation AUC 0.990 but **test AUC 0.926** (lower than the original's 0.969), most likely because the
+dataset has several images per patient, so a random validation split is optimistic. The app therefore keeps the original model.
+
 ## Folder structure
 ```
 pneumonia_website/
